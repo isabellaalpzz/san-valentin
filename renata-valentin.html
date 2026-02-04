@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>1st Valentine’s</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+  font-family: 'Press Start 2P', monospace;
+  background: radial-gradient(circle at top, #ffb3c6, #e18d95, #7a1c3d);
+  text-align: center;
+  padding: 30px;
+  color: white;
+  overflow: hidden;
+}
+
+.card {
+  background: linear-gradient(180deg, #2b0b18, #4a1027);
+  border-radius: 25px;
+  padding: 30px;
+  max-width: 420px;
+  margin: auto;
+  box-shadow: 0 0 25px #ff4d88, inset 0 0 10px #ff99bb;
+  border: 4px solid #ff66b2;
+  position: relative;
+  z-index: 2;
+}
+
+h1 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #ffccdd;
+  text-shadow: 0 0 8px #ff66b2;
+}
+
+h3 {
+  font-size: 10px;
+  margin-bottom: 20px;
+  color: #ffd6e6;
+}
+
+p {
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+button {
+  background: linear-gradient(#ff66b2, #ff1a75);
+  color: white;
+  border: 3px solid white;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin: 10px;
+  font-size: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #99004d;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+button:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #99004d;
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #99004d;
+}
+
+.blink {
+  animation: blink 1s infinite;
+  color: #ffff66;
+  text-shadow: 0 0 8px #ffff66;
+  font-size: 10px;
+}
+
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+/* ---- POPUP ---- */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+}
+
+.popup {
+  background: linear-gradient(#2b0b18, #4a1027);
+  padding: 25px;
+  border-radius: 20px;
+  max-width: 300px;
+  text-align: center;
+  border: 3px solid #ff66b2;
+  box-shadow: 0 0 20px #ff66b2;
+  color: #ffe6f0;
+}
+
+.popup p {
+  margin-bottom: 15px;
+  font-size: 10px;
+}
+
+/* ---- CONFETTI ---- */
+.confetti {
+  position: fixed;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  background: red;
+  animation: fall linear forwards;
+  z-index: 1;
+  border-radius: 2px;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>1st Valentine’s</h1>
+  <h3>A game just for you</h3>
+  <p class="blink">PRESS TO START</p>
+  <button id="startBtn" onclick="startGame()">START</button>
+
+  <p id="pregunta" style="margin-top:20px; text-shadow: 0 0 6px #ff66b2;"></p>
+  <div id="botones"></div>
+</div>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popup">
+  <div class="popup">
+    <p id="popup-text"></p>
+    <button onclick="cerrarPopup()">OK</button>
+  </div>
+</div>
+
+<script>
+const preguntas = [
+  {
+    q: "¿Por qué yo?",
+    opciones: [
+      "a) Porque Renata es la persona más inteligente que jamás haya pisado la tierra",
+      "b) Por odiosa",
+      "c) Porque graciosa"
+    ],
+    correcta: "a) Porque Renata es la persona más inteligente que jamás haya pisado la tierra"
+  },
+  {
+    q: "¿Si uno de los siguientes personajes fuera a morir a quién salvarías?",
+    opciones: ["a) Harry Styles", "b) Niall Horan", "c) Renata"],
+    correcta: "c) Renata"
+  },
+  {
+    q: "¿Quieres ser mi San Valentín?",
+    opciones: ["a) Sí ", "b) No "],
+    correcta: "a) Sí "
+  }
+];
+
+const mensajesError = [
+  "Intentalo otra vez..."
+];
+
+let i = 0;
+
+const pregunta = document.getElementById("pregunta");
+const botonesDiv = document.getElementById("botones");
+const popup = document.getElementById("popup");
+const popupText = document.getElementById("popup-text");
+
+function startGame() {
+  document.querySelector("h1").style.display = "none";
+  document.querySelector("h3").style.display = "none";
+  document.querySelector(".blink").style.display = "none";
+  document.getElementById("startBtn").style.display = "none";
+  mostrar();
+}
+
+function mostrar() {
+  const p = preguntas[i];
+  pregunta.textContent = p.q;
+  botonesDiv.innerHTML = "";
+
+  p.opciones.forEach(op => {
+    const b = document.createElement("button");
+    b.textContent = op;
+    b.onclick = () => verificar(op);
+    botonesDiv.appendChild(b);
+  });
+}
+
+function verificar(opcion) {
+  if (opcion === preguntas[i].correcta) {
+    i++;
+    if (i < preguntas.length) {
+      mostrar();
+    } else {
+      finalizar();
+    }
+  } else {
+    const msg = mensajesError[Math.floor(Math.random() * mensajesError.length)];
+    popupText.textContent = msg;
+    popup.style.display = "flex";
+  }
+}
+
+function cerrarPopup() {
+  popup.style.display = "none";
+}
+
+function finalizar() {
+  pregunta.innerHTML = `
+    LEVEL CLEAR! 🎉<br><br>
+    Te has ganado un cupón a ser mi San Valentín por lo que me resta de la vida 💖<br><br>
+    La vida sin ti = GAME OVER 👾
+  `;
+  botonesDiv.innerHTML = "";
+  lanzarConfetti();
+}
+
+/* ---- CONFETTI FUNCTION ---- */
+function lanzarConfetti() {
+  for (let i = 0; i < 120; i++) {
+    const confetti = document.createElement("div");
+    confetti.classList.add("confetti");
+    confetti.style.left = Math.random() * 100 + "vw";
+    confetti.style.background = ["#ff4d88", "#ffcc00", "#66ffcc", "#ffffff", "#ff99bb"][Math.floor(Math.random() * 5)];
+    confetti.style.animationDuration = 2 + Math.random() * 3 + "s";
+    confetti.style.opacity = Math.random();
+    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(confetti);
+
+    setTimeout(() => {
+      confetti.remove();
+    }, 5000);
+  }
+}
+</script>
+
+</body>
+</html>
